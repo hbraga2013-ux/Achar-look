@@ -1,0 +1,17 @@
+export default async function handler(req, res) {
+    if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido" });
+    try {
+        const resp = await fetch("https://googleapis.com", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-goog-api-key": process.env.GEMINI_API_KEY
+            },
+            body: JSON.stringify(req.body)
+        });
+        const data = await resp.json();
+        return res.status(resp.status).json(data);
+    } catch (e) {
+        return res.status(500).json({ error: { message: e.message } });
+    }
+}
