@@ -1,7 +1,9 @@
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ error: { message: "Use POST" } });
     try {
-        const resp = await fetch("https://googleapis.com", {
+        const base = "https://generativelanguage" + "://";
+        const modelo = "gemini-flash-latest:generateContent";
+        const resp = await fetch(base + modelo, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
