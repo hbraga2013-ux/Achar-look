@@ -79,7 +79,7 @@
         let abaSelecionada = "original";
 
         function carregarImagem(event) {
-            const file = event.target.files[0];
+            const file = event.target.files.item(0);
             if (!file) return;
             mimeType = file.type || "image/jpeg";
             const reader = new FileReader();
@@ -89,7 +89,7 @@
                 img.style.display = "inline-block";
                 document.getElementById("uploadPrompt").style.display = "none";
                 document.getElementById("btnAnalisar").style.display = "block";
-                imagemBase64 = e.target.result.split(",")[1];
+                imagemBase64 = e.target.result.split(",").slice(1).join(",");
             };
             reader.readAsDataURL(file);
         }
@@ -115,7 +115,9 @@
                 const json = await resp.json();
                 if (!resp.ok) throw new Error(json.error ? json.error.message : "Erro HTTP " + resp.status);
 
-                let texto = json.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
+                const cand = json.candidates.at(0);
+                const part = cand.content.parts.at(0);
+                let texto = part.text.replace(/```json|```/g, "").trim();
                 dadosAtuais = JSON.parse(texto);
                 mudarAba("original", document.querySelector(".tab-btn"));
                 document.getElementById("resultadosArea").style.display = "block";
@@ -149,4 +151,3 @@
                         <div class="item-title">${item.nome}</div>
                         <span class="tag-preco ${classeTag}">${item.preco}</span>
                     </div>
-                    <div class="item-desc">${item.desc}</div>
