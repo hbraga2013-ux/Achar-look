@@ -116,7 +116,7 @@
                 if (!resp.ok) throw new Error(json.error ? json.error.message : "Erro HTTP " + resp.status);
 
                 const cand = json.candidates.at(0);
-                const part = cand.content.parts.at(0);
+                                const part = cand.content.parts.at(0);
                 let texto = part.text.replace(/```json|```/g, "").trim();
                 dadosAtuais = JSON.parse(texto);
                 mudarAba("original", document.querySelector(".tab-btn"));
@@ -151,3 +151,15 @@
                         <div class="item-title">${item.nome}</div>
                         <span class="tag-preco ${classeTag}">${item.preco}</span>
                     </div>
+                    <div class="item-desc">${item.desc}</div>
+                    <div class="links-row">
+                        <a class="btn-loja" href="${u1}" target="_blank">Google Shopping</a>
+                        <a class="btn-loja" href="${u2}" target="_blank">Mercado Livre</a>
+                        <a class="btn-loja" href="${u3}" target="_blank">Amazon</a>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+    </script>
+</body>
+</html>
