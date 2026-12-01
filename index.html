@@ -54,7 +54,6 @@
             <div><span class="shield-badge">🛡️ Escudo Anti-Roupa de IA & Golpes Ativo</span></div>
         </label>
 
-
         <button class="btn-analisar" id="btnAnalisar" onclick="analisarLook()">🔍 Identificar Peças & Melhores Preços</button>
 
         <div class="loading" id="loading">
@@ -72,8 +71,8 @@
             <div id="listaItens"></div>
         </div>
     </div>
+
     <script>
-       
         let imagemBase64 = "";
         let mimeType = "image/jpeg";
         let dadosAtuais = { original: [], barato: [], replica: [] };
@@ -100,44 +99,38 @@
             document.getElementById("loading").style.display = "block";
             document.getElementById("resultadosArea").style.display = "none";
 
-                                                          const prompt = `Analise esta imagem de cima para baixo e liste OBRIGATORIAMENTE CADA PEÇA VISÍVEL separadamente (1: camisa/blusa/jaqueta, 2: bermuda/calça/saia, 3: tênis/chinelo/sapato, 4: acessórios/objetos se houver). Nunca pule a parte de cima nem a de baixo. Para o campo "busca", use apenas 4 a 6 palavras diretas de loja (tipo + cor real + estampa real se tiver). Responda APENAS em JSON válido (sem crases de markdown) com esta estrutura exata:
+            const prompt = `Analise esta imagem de cima para baixo e liste OBRIGATORIAMENTE CADA PEÇA VISÍVEL separadamente (1: camisa/blusa/jaqueta, 2: bermuda/calça/saia, 3: tênis/chinelo/sapato, 4: acessórios/objetos se houver). Nunca pule a parte de cima nem a de baixo. Para o campo "busca", use apenas 4 a 6 palavras diretas de loja (tipo + cor real + estampa real se tiver). Responda APENAS em JSON válido (sem crases de markdown) com esta estrutura exata:
             {"original":[{"nome":"Peça + cor + marca provável","preco":"R$ XXX","desc":"Loja oficial e detalhes","busca":"tipo cor estampa marca"}],
              "barato":[{"nome":"Alternativa parecida","preco":"R$ XX","desc":"Opção acessível","busca":"tipo cor estampa"}],
              "replica":[{"nome":"Versão primeira linha / genérico","preco":"R$ XX","desc":"Preço bem abaixo do oficial","busca":"tipo cor replica"}]}`;
 
-
-
-            try {                const h = "https://generativelanguage" + ".google" + "apis.com";
-                const m = "/v1beta/models/gemini-3.5-flash-lite:generateContent";
-                const urlApi = h + m;
-                const resp = await fetch(urlApi, {
+            try {
+                const resp = await fetch("/api/analisar", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "X-goog-api-key": API_KEY },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: imagemBase64 } }] }]
                     })
                 });
                 const json = await resp.json();
                 if (!resp.ok) throw new Error(json.error ? json.error.message : "Erro HTTP " + resp.status);
+
                 let texto = json.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
- json.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
                 dadosAtuais = JSON.parse(texto);
-                document.getElementById("loading").style.display = "none";
+                mudarAba("original", document.querySelector(".tab-btn"));
                 document.getElementById("resultadosArea").style.display = "block";
-                renderizarItens();
             } catch (erro) {
+                alert("Detalhe: " + erro.message);
+            } finally {
                 document.getElementById("loading").style.display = "none";
                 document.getElementById("btnAnalisar").style.display = "block";
-                console.log("Resposta:", erro);
-                alert("Detalhe: " + erro.message);
-
             }
         }
 
         function mudarAba(aba, btn) {
             abaSelecionada = aba;
             document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
+            if (btn) btn.classList.add("active");
             renderizarItens();
         }
 
@@ -157,16 +150,3 @@
                         <span class="tag-preco ${classeTag}">${item.preco}</span>
                     </div>
                     <div class="item-desc">${item.desc}</div>
-                    <div class="links-row">
-                        <a class="btn-loja" href="${u1}" target="_blank">Google Shopping</a>
-                        <a class="btn-loja" href="${u2}" target="_blank">Mercado Livre</a>
-                        <a class="btn-loja" href="${u3}" target="_blank">Amazon</a>
-                    </div>
-                </div>`;
-            }).join("");
-        }
-    </script>
-
-
-</body>
-</html>
