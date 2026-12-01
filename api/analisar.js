@@ -9,8 +9,10 @@ export default async function handler(req, res) {
             },
             body: JSON.stringify(req.body)
         });
-        const data = await resp.json();
-        return res.status(resp.status).json(data);
+        const texto = await resp.text();
+        if (!resp.ok) return res.status(resp.status).json({ error: { message: "Google " + resp.status + ": " + texto.slice(0, 120) } });
+        res.setHeader("Content-Type", "application/json");
+        return res.status(200).send(texto);
     } catch (e) {
         return res.status(500).json({ error: { message: e.message } });
     }
