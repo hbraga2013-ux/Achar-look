@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AchaLook AI | Buscador Inteligente de Looks & Perfumes</title>
+    <title>AchaLook AI | Buscador Inteligente de Looks & Achados</title>
     <style>
         :root { --bg: #0b0c10; --card: #14161d; --borda: #252936; --roxo: #7c3aed; --roxo-hover: #6d28d9; --verde: #10b981; --amarelo: #f59e0b; --vermelho: #ef4444; --texto: #f3f4f6; --suave: #9ca3af; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -26,48 +26,55 @@
         .item-card { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
         .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
         .item-title { font-size: 1.1rem; font-weight: bold; color: #fff; }
-        .tag-preco { font-size: 0.8rem; font-weight: bold; padding: 4px 10px; border-radius: 6px; }
+        .tag-preco { font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
         .tag-orig { background: rgba(16, 185, 129, 0.15); color: var(--verde); }
         .tag-barato { background: rgba(245, 158, 11, 0.15); color: var(--amarelo); }
         .tag-replica { background: rgba(239, 68, 68, 0.15); color: var(--vermelho); }
         .item-desc { font-size: 0.9rem; color: var(--suave); margin-bottom: 14px; }
         .links-row { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-loja { flex: 1; text-align: center; text-decoration: none; background: #222634; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; border: 1px solid #32384d; }
+        .btn-loja { flex: 1; text-align: center; text-decoration: none; background: #222634; color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; border: 1px solid #32384d; }
         .btn-loja:hover { background: var(--roxo); }
     </style>
 </head>
 <body>
     <header>
         <h1>AchaLook <span>AI</span></h1>
-        <p>Envie a foto do look ou perfume e ache o menor preço real</p>
+        <p>Envie a foto do look ou produto e abra direto nas lojas parceiras</p>
     </header>
     <div class="container">
         <label for="fileInput" class="upload-box" style="display: block;">
             <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp, image/*" onchange="carregarImagem(event)">
             <div id="uploadPrompt">
                 <div style="font-size: 2.2rem; margin-bottom: 8px;">📸</div>
-                <strong>Toque para enviar foto do look ou perfume</strong>
-                <p style="font-size: 0.85rem; color: #9ca3af; margin-top: 4px;">Funciona com prints do Instagram, TikTok, fotos na rua ou frascos</p>
+                <strong>Toque para enviar foto do look ou produto</strong>
+                <p style="font-size: 0.85rem; color: #9ca3af; margin-top: 4px;">Funciona com prints do Instagram, TikTok, fotos na rua ou qualquer item</p>
             </div>
-            <img id="preview" alt="Prévia do look">
-            <div><span class="shield-badge">🛡️ Escudo Anti-Roupa de IA & Golpes Ativo</span></div>
+            <img id="preview" alt="Prévia">
+            <div><span class="shield-badge">🛡️ Lojas Oficiais, SHEIN & Shopee Ativos</span></div>
         </label>
-        <button class="btn-analisar" id="btnAnalisar" onclick="analisarLook()">🔍 Identificar Peças & Melhores Preços</button>
+        <button class="btn-analisar" id="btnAnalisar" onclick="analisarLook()">🔍 Identificar Peças Exatas</button>
         <div class="loading" id="loading">
             <div style="font-size: 2rem; margin-bottom: 8px;">🧠✨</div>
-            <strong>Analisando cada peça da imagem...</strong>
-            <p style="font-size: 0.85rem; margin-top: 4px;">Filtrando anúncios falsos e separando originais de réplicas</p>
+            <strong>Extraindo o modelo exato de cada peça...</strong>
+            <p style="font-size: 0.85rem; margin-top: 4px;">Separando marca oficial, achados SHEIN/Shopee e modelos similares</p>
         </div>
         <div id="resultadosArea" style="display: none;">
             <div class="tabs">
                 <button class="tab-btn active" onclick="mudarAba('original', this)">✅ Originais & Oficiais</button>
-                <button class="tab-btn" onclick="mudarAba('barato', this)">🏷️ Achados Baratos</button>
-                <button class="tab-btn" onclick="mudarAba('replica', this)">⚠️ Possível Réplica</button>
+                <button class="tab-btn" onclick="mudarAba('barato', this)">🏷️ Achados SHEIN & Shopee</button>
+                <button class="tab-btn" onclick="mudarAba('replica', this)">💸 Alternativa Similar</button>
             </div>
             <div id="listaItens"></div>
         </div>
     </div>
     <script>
+        const AFILIADOS = {
+            amazonTag: "",
+            shopeeId: "",
+            sheinId: "",
+            mlMattWord: ""
+        };
+
         let imagemBase64 = "";
         let mimeType = "image/jpeg";
         let dadosAtuais = { original: [], barato: [], replica: [] };
@@ -105,10 +112,14 @@
             document.getElementById("loading").style.display = "block";
             document.getElementById("resultadosArea").style.display = "none";
 
-            const prompt = `Analise esta imagem de cima para baixo e liste OBRIGATORIAMENTE CADA PEÇA VISÍVEL separadamente (1: camisa/blusa/jaqueta, 2: bermuda/calça/saia, 3: tênis/chinelo/sapato, 4: acessórios/objetos se houver). Nunca pule a parte de cima nem a de baixo. Para o campo "busca", use apenas 4 a 6 palavras diretas de loja (tipo + cor real + estampa real se tiver). Responda APENAS em JSON válido (sem crases de markdown) com esta estrutura exata:
-            {"original":[{"nome":"Peça + cor + marca provável","preco":"R$ XXX","desc":"Loja oficial e detalhes","busca":"tipo cor estampa marca"}],
-             "barato":[{"nome":"Alternativa parecida","preco":"R$ XX","desc":"Opção acessível","busca":"tipo cor estampa"}],
-             "replica":[{"nome":"Versão primeira linha / genérico","preco":"R$ XX","desc":"Preço bem abaixo do oficial","busca":"tipo cor replica"}]}`;
+            const prompt = `Analise esta imagem de cima para baixo e liste OBRIGATORIAMENTE CADA PEÇA OU OBJETO VISÍVEL separadamente (camisa/blusa/casaco, bermuda/calça, tênis/sapato, boné/bolsa/acessórios). Nunca invente preços. Descreva o corte, tecido, cor e detalhe visual exato que a pessoa está usando para achar a peça idêntica na loja:
+            1) "original": modelo exato + marca oficial (ex: "Sobretudo jeans longo masculino lavagem media").
+            2) "barato": termos exatos de busca da SHEIN e Shopee sem marca cara (ex: "Casaco jeans longo oversized").
+            3) "replica": alternativa inspirada econômica (ex: "Jaqueta jeans alongada").
+            Responda APENAS em JSON válido (sem crases):
+            {"original":[{"nome":"Peça exata + cor + detalhe","desc":"Corte, tecido e caimento idêntico ao da foto","busca":"termo exato oficial"}],
+             "barato":[{"nome":"Peça estilo SHEIN/Shopee","desc":"Busca ordenada pelo menor preço","busca":"termo curto shein shopee"}],
+             "replica":[{"nome":"Alternativa similar econômica","desc":"Modelo inspirado com preço baixo","busca":"termo alternativo"}]}`;
 
             try {
                 const resp = await fetch("/api/analisar", {
@@ -143,29 +154,47 @@
             renderizarItens();
         }
 
+        function montarLinks(busca, aba) {
+            const q = encodeURIComponent(busca);
+            const tagAmz = AFILIADOS.amazonTag ? "&tag=" + encodeURIComponent(AFILIADOS.amazonTag) : "";
+            const tagShp = AFILIADOS.shopeeId ? "&af_siteid=" + encodeURIComponent(AFILIADOS.shopeeId) : "";
+            const tagShn = AFILIADOS.sheinId ? "&ici=" + encodeURIComponent(AFILIADOS.sheinId) : "";
+            const tagMl  = AFILIADOS.mlMattWord ? "?matt_word=" + encodeURIComponent(AFILIADOS.mlMattWord) : "";
+
+            if (aba === "original") {
+                const urlAmazon = "https://amazon.com.br" + q + tagAmz;
+                const urlML     = "https://mercadolivre.com.br" + q + tagMl;
+                return `<a class="btn-loja" href="${urlAmazon}" target="_blank">🛒 Amazon Oficial</a>
+                        <a class="btn-loja" href="${urlML}" target="_blank">🤝 Mercado Livre Oficial</a>`;
+            }
+            if (aba === "barato") {
+                const urlShein  = "https://shein.com" + q + "/?sort=7" + tagShn;
+                const urlShopee = "https://shopee.com.br" + q + "&order=asc&sortBy=price" + tagShp;
+                return `<a class="btn-loja" href="${urlShein}" target="_blank">👗 SHEIN (Menor Preço)</a>
+                        <a class="btn-loja" href="${urlShopee}" target="_blank">🧡 Shopee (Menor Preço)</a>`;
+            }
+            const urlShopeeSim = "https://shopee.com.br" + q + "&order=asc&sortBy=price" + tagShp;
+            const urlMLSim     = "https://mercadolivre.com.br" + q + "_OrderId_PRICE" + tagMl;
+            return `<a class="btn-loja" href="${urlShopeeSim}" target="_blank">🧡 Shopee Similar</a>
+                    <a class="btn-loja" href="${urlMLSim}" target="_blank">🤝 ML Menor Preço</a>`;
+        }
+
         function renderizarItens() {
             const container = document.getElementById("listaItens");
             const lista = dadosAtuais[abaSelecionada] || [];
+            const selo = abaSelecionada === "original" ? "Oficial" : (abaSelecionada === "barato" ? "Menor Preço" : "Similar");
             const classeTag = abaSelecionada === "original" ? "tag-orig" : (abaSelecionada === "barato" ? "tag-barato" : "tag-replica");
 
-            container.innerHTML = lista.map(item => {
-                const q = encodeURIComponent(item.busca + " -ia -midjourney");
-                const u1 = "https://www.google" + ".com/search?tbm=shop&q=" + q;
-                const u2 = "https://lista.mercadolivre" + ".com.br/" + encodeURIComponent(item.busca);
-                const u3 = "https://www.amazon" + ".com.br/s?k=" + q;
-                return `<div class="item-card">
+            container.innerHTML = lista.map(item => `
+                <div class="item-card">
                     <div class="item-header">
                         <div class="item-title">${item.nome}</div>
-                        <span class="tag-preco ${classeTag}">${item.preco}</span>
+                        <span class="tag-preco ${classeTag}">${selo}</span>
                     </div>
                     <div class="item-desc">${item.desc}</div>
-                    <div class="links-row">
-                        <a class="btn-loja" href="${u1}" target="_blank">Google Shopping</a>
-                        <a class="btn-loja" href="${u2}" target="_blank">Mercado Livre</a>
-                        <a class="btn-loja" href="${u3}" target="_blank">Amazon</a>
-                    </div>
-                </div>`;
-            }).join("");
+                    <div class="links-row">${montarLinks(item.busca, abaSelecionada)}</div>
+                </div>
+            `).join("");
         }
     </script>
 </body>
