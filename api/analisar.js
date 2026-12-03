@@ -1,7 +1,8 @@
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ error: { message: "Use POST" } });
     const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const modelos = ["gemini-flash-latest", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
+    const modelos = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+    let ultimoErro = "";
 
     for (const modelo of modelos) {
         try {
@@ -19,7 +20,10 @@ export default async function handler(req, res) {
                 res.setHeader("Content-Type", "application/json");
                 return res.status(200).send(texto);
             }
-        } catch (e) {}
+            ultimoErro = modelo + " (" + resp.status + "): " + texto.slice(0, 90);
+        } catch (e) {
+            ultimoErro = modelo + " erro: " + e.message;
+        }
     }
-    return res.status(503).json({ error: { message: "Servidores do Google em pico máximo, tente de novo em alguns segundos." } });
+    return res.status(503).json({ error: { message: ultimoErro } });
 }
