@@ -1,11 +1,10 @@
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ error: { message: "Use POST" } });
     const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const modelos = ["gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+    const url = "https://" + host + "/v1beta/models/gemini-flash-latest:generateContent";
 
-    for (const modelo of modelos) {
+    for (let tentativa = 1; tentativa <= 3; tentativa++) {
         try {
-            const url = "https://" + host + "/v1beta/models/" + modelo + ":generateContent";
             const resp = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -23,6 +22,7 @@ export default async function handler(req, res) {
                 return res.status(resp.status).json({ error: { message: "Google " + resp.status + ": " + texto.slice(0, 120) } });
             }
         } catch (e) {}
+        await new Promise(r => setTimeout(r, 1200));
     }
-    return res.status(503).json({ error: { message: "Servidores ocupados no momento, tente novamente em 5 segundos." } });
+    return res.status(503).json({ error: { message: "Servidor ocupado, clique no botão novamente." } });
 }
