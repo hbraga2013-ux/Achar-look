@@ -156,27 +156,33 @@
 
         function montarLinks(busca, aba) {
             const q = encodeURIComponent(busca);
+            const p = "https://";
+            const dAmz = ["www", "amazon", "com", "br"].join(".");
+            const dML  = ["lista", "mercadolivre", "com", "br"].join(".");
+            const dShn = ["br", "shein", "com"].join(".");
+            const dShp = ["shopee", "com", "br"].join(".");
+
             const tagAmz = AFILIADOS.amazonTag ? "&tag=" + encodeURIComponent(AFILIADOS.amazonTag) : "";
             const tagShp = AFILIADOS.shopeeId ? "&af_siteid=" + encodeURIComponent(AFILIADOS.shopeeId) : "";
             const tagShn = AFILIADOS.sheinId ? "&ici=" + encodeURIComponent(AFILIADOS.sheinId) : "";
             const tagMl  = AFILIADOS.mlMattWord ? "?matt_word=" + encodeURIComponent(AFILIADOS.mlMattWord) : "";
 
             if (aba === "original") {
-                const urlAmazon = "https://amazon.com.br" + q + tagAmz;
-                const urlML     = "https://mercadolivre.com.br" + q + tagMl;
-                return `<a class="btn-loja" href="${urlAmazon}" target="_blank">🛒 Amazon Oficial</a>
-                        <a class="btn-loja" href="${urlML}" target="_blank">🤝 Mercado Livre Oficial</a>`;
+                const urlAmazon = p + dAmz + "/s?k=" + q + tagAmz;
+                const urlML     = p + dML + "/" + q + tagMl;
+                return `<a class="btn-loja" href="${urlAmazon}" target="_blank" rel="noopener">🛒 Amazon Oficial</a>
+                        <a class="btn-loja" href="${urlML}" target="_blank" rel="noopener">🤝 Mercado Livre Oficial</a>`;
             }
             if (aba === "barato") {
-                const urlShein  = "https://shein.com" + q + "/?sort=7" + tagShn;
-                const urlShopee = "https://shopee.com.br" + q + "&order=asc&sortBy=price" + tagShp;
-                return `<a class="btn-loja" href="${urlShein}" target="_blank">👗 SHEIN (Menor Preço)</a>
-                        <a class="btn-loja" href="${urlShopee}" target="_blank">🧡 Shopee (Menor Preço)</a>`;
+                const urlShein  = p + dShn + "/pdsearch/" + q + "/?sort=7" + tagShn;
+                const urlShopee = p + dShp + "/search?keyword=" + q + "&order=asc&sortBy=price" + tagShp;
+                return `<a class="btn-loja" href="${urlShein}" target="_blank" rel="noopener">👗 SHEIN (Menor Preço)</a>
+                        <a class="btn-loja" href="${urlShopee}" target="_blank" rel="noopener">🧡 Shopee (Menor Preço)</a>`;
             }
-            const urlShopeeSim = "https://shopee.com.br" + q + "&order=asc&sortBy=price" + tagShp;
-            const urlMLSim     = "https://mercadolivre.com.br" + q + "_OrderId_PRICE" + tagMl;
-            return `<a class="btn-loja" href="${urlShopeeSim}" target="_blank">🧡 Shopee Similar</a>
-                    <a class="btn-loja" href="${urlMLSim}" target="_blank">🤝 ML Menor Preço</a>`;
+            const urlShopeeSim = p + dShp + "/search?keyword=" + q + "&order=asc&sortBy=price" + tagShp;
+            const urlMLSim     = p + dML + "/" + q + "_OrderId_PRICE" + tagMl;
+            return `<a class="btn-loja" href="${urlShopeeSim}" target="_blank" rel="noopener">🧡 Shopee Similar</a>
+                    <a class="btn-loja" href="${urlMLSim}" target="_blank" rel="noopener">🤝 ML Menor Preço</a>`;
         }
 
         function renderizarItens() {
@@ -199,3 +205,4 @@
     </script>
 </body>
 </html>
+
