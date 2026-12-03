@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ error: { message: "Use POST" } });
     const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const modelos = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+    const modelos = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-3-flash-preview", "gemini-2.5-pro"];
     let ultimoErro = "";
 
     for (const modelo of modelos) {
